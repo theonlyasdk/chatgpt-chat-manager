@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>ChatGPT Chat Manager — README</title>
+
+  <!-- Prevent FOUC (Flash of Unstyled/Wrong Theme) -->
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('color-scheme');
+        if (saved === 'dark' || saved === 'light') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    /* Reflect meta[name="color-scheme"] override back into CSS root */
+    :root {
+      color-scheme: light dark;
+
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
+
+      /* GitHub Markdown Design Tokens via light-dark() */
+      --color-canvas-default: light-dark(#ffffff, #0d1117);
+      --color-canvas-subtle: light-dark(#f6f8fa, #161b22);
+      --color-fg-default: light-dark(#1f2328, #e6edf3);
+      --color-fg-muted: light-dark(#656d76, #848d97);
+      --color-border-default: light-dark(#d0d7de, #30363d);
+      --color-accent-fg: light-dark(#0969da, #2f81f7);
+      --color-code-bg: light-dark(#f6f8fa, #161b22);
+      --color-code-inline: light-dark(rgba(175, 184, 193, 0.2), rgba(110, 118, 129, 0.4));
+      --color-kbd-bg: light-dark(#f6f8fa, #161b22);
+      --color-alert-note-border: light-dark(#0969da, #2f81f7);
+      --color-alert-tip-border: light-dark(#1a7f37, #3fb950);
+
+      accent-color: var(--color-accent-fg);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+      font-size: 16px;
+      line-height: 1.6;
+      word-wrap: break-word;
+      background-color: var(--color-canvas-default);
+      color: var(--color-fg-default);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    /* Simple toggle icon on the top right edge with NO background */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      z-index: 1000;
+      appearance: none;
+      background: transparent;
+      border: none;
+      padding: 6px;
+      margin: 0;
+      cursor: pointer;
+      color: var(--color-fg-muted);
+      border-radius: 6px;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      color: var(--color-fg-default);
+      transform: scale(1.12);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--color-accent-fg);
+      outline-offset: 2px;
+    }
+
+    /* Icon visibility logic based on current resolved theme */
+    .icon-sun { display: none; }
+    .icon-moon { display: block; }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .icon-sun {
+        display: block;
+      }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .icon-moon {
+        display: none;
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .icon-sun {
+      display: block;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .icon-moon {
+      display: none;
+    }
+
+    /* Main Container (GitHub Markdown Formatting) */
+    .markdown-body {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 48px 24px 64px;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 28px;
+      margin-bottom: 16px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--color-fg-default);
+    }
+
+    h1 {
+      font-size: 2em;
+      margin-top: 0;
+      padding-bottom: 0.3em;
+      border-bottom: 1px solid var(--color-border-default);
+    }
+
+    h2 {
+      font-size: 1.5em;
+      padding-bottom: 0.3em;
+      border-bottom: 1px solid var(--color-border-default);
+    }
+
+    h3 {
+      font-size: 1.25em;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+
+    a {
+      color: var(--color-accent-fg);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Lists & Task Lists */
+    ul, ol {
+      margin-top: 0;
+      margin-bottom: 16px;
+      padding-left: 2em;
+    }
+
+    li {
+      margin-top: 0.25em;
+    }
+
+    .task-list {
+      list-style-type: none;
+      padding-left: 0;
+    }
+
+    .task-list-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .task-list-item input[type="checkbox"] {
+      margin: 0;
+      cursor: default;
+    }
+
+    /* GitHub Alert Callouts */
+    .markdown-alert {
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      border-left: 4px solid var(--color-border-default);
+      border-radius: 0 6px 6px 0;
+      background-color: var(--color-canvas-subtle);
+    }
+
+    .markdown-alert.alert-note {
+      border-left-color: var(--color-alert-note-border);
+    }
+
+    .markdown-alert.alert-tip {
+      border-left-color: var(--color-alert-tip-border);
+    }
+
+    .markdown-alert-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .alert-note .markdown-alert-title {
+      color: var(--color-alert-note-border);
+    }
+
+    .alert-tip .markdown-alert-title {
+      color: var(--color-alert-tip-border);
+    }
+
+    .markdown-alert p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Code & Pre */
+    code {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 85%;
+      padding: 0.2em 0.4em;
+      margin: 0;
+      border-radius: 6px;
+      background-color: var(--color-code-inline);
+    }
+
+    pre {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 85%;
+      line-height: 1.45;
+      padding: 16px;
+      overflow: auto;
+      border-radius: 6px;
+      background-color: var(--color-code-bg);
+      border: 1px solid var(--color-border-default);
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+
+    pre code {
+      background-color: transparent;
+      padding: 0;
+      border-radius: 0;
+      font-size: 100%;
+      word-break: normal;
+      white-space: pre;
+    }
+
+    /* Tables */
+    table {
+      border-spacing: 0;
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 0;
+      margin-bottom: 16px;
+      display: block;
+      overflow: auto;
+    }
+
+    table th, table td {
+      padding: 8px 14px;
+      border: 1px solid var(--color-border-default);
+    }
+
+    table th {
+      font-weight: 600;
+      background-color: var(--color-canvas-subtle);
+      text-align: left;
+    }
+
+    table tr:nth-child(2n) {
+      background-color: var(--color-canvas-subtle);
+    }
+
+    /* Blockquote */
+    blockquote {
+      margin: 0 0 16px;
+      padding: 0 1em;
+      color: var(--color-fg-muted);
+      border-left: 0.25em solid var(--color-border-default);
+    }
+
+    /* Keyboard tag */
+    kbd {
+      display: inline-block;
+      padding: 3px 6px;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 10px;
+      color: var(--color-fg-default);
+      vertical-align: middle;
+      background-color: var(--color-kbd-bg);
+      border: 1px solid var(--color-border-default);
+      border-radius: 6px;
+      box-shadow: inset 0 -1px 0 var(--color-border-default);
+    }
+
+    hr {
+      height: 1px;
+      padding: 0;
+      margin: 32px 0;
+      background-color: var(--color-border-default);
+      border: 0;
+    }
+
+    /* Footer */
+    .readme-footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--color-border-default);
+      color: var(--color-fg-muted);
+      font-size: 14px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background-less Dark / Light Toggle on the Top Right Edge -->
+  <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle theme">
+    <!-- Sun icon: shown in dark mode to switch to light -->
+    <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M0 0h24v24H0z" fill="none" />
+      <path fill="currentColor" d="M12 16.5A4.505 4.505 0 0 1 7.5 12c0-2.481 2.019-4.5 4.5-4.5s4.5 2.019 4.5 4.5s-2.019 4.5-4.5 4.5" />
+      <path fill="currentColor" fill-rule="evenodd" d="M12 3a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 12 3m6 9a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5M3 12a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2A.5.5 0 0 1 3 12m9 6a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2a.5.5 0 0 1 .5-.5m6.354-12.354a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708-.708l1.5-1.5a.5.5 0 0 1 .708 0m-10.5 10.5a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708-.708l1.5-1.5a.5.5 0 0 1 .708 0m-2.208-10.5a.5.5 0 0 1 .708 0l1.5 1.5a.5.5 0 1 1-.708.708l-1.5-1.5a.5.5 0 0 1 0-.708m10.5 10.5a.5.5 0 0 1 .708 0l1.5 1.5a.5.5 0 0 1-.708.708l-1.5-1.5a.5.5 0 0 1 0-.708" clip-rule="evenodd" />
+    </svg>
+    <!-- Moon icon: shown in light mode to switch to dark -->
+    <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M0 0h16v16H0z" fill="none" />
+      <g fill="currentColor">
+        <path d="M6 .278a.77.77 0 0 1 .08.858a7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316a.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71C0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278" />
+        <path d="M10.794 3.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387a1.73 1.73 0 0 0-1.097 1.097l-.387 1.162a.217.217 0 0 1-.412 0l-.387-1.162A1.73 1.73 0 0 0 9.31 6.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387a1.73 1.73 0 0 0 1.097-1.097zM13.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.16 1.16 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.16 1.16 0 0 0-.732-.732l-.774-.258a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732z" />
+      </g>
+    </svg>
+  </button>
+
+  <!-- Markdown Document Content -->
+  <main class="markdown-body">
+    <h1>ChatGPT Chat Manager</h1>
+
+    <p>
+      Arrange, search, batch delete, archive, rename, and export your ChatGPT conversations right from a native on-page manager.
+    </p>
+
+    <div class="markdown-alert alert-tip">
+      <div class="markdown-alert-title">
+        <svg height="16" width="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.62-.74-1.346-1.609-1.346-3.279 0-3.059 2.5-5.25 5.5-5.25 3.059 0 5.5 2.191 5.5 5.25 0 1.67-.726 2.54-1.346 3.28a8.39 8.39 0 0 0-.542.68c-.207.3-.33.565-.37.847a.75.75 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5Zm1 3h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1 0-1.5Z"></path>
+        </svg>
+        Quick Access
+      </div>
+      <p>Press <kbd>Alt</kbd> + <kbd>M</kbd> anytime on <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a> to immediately toggle the Chat Manager panel.</p>
+    </div>
+
+    <h2>Features</h2>
+    <ul class="task-list">
+      <li class="task-list-item"><input type="checkbox" checked disabled> <strong>Instant Search &amp; Filter:</strong> Find chats by title, keyword, dates, and author roles without scrolling endlessly.</li>
+      <li class="task-list-item"><input type="checkbox" checked disabled> <strong>Batch Management:</strong> Select multiple conversations to bulk archive, delete, or tag in one click.</li>
+      <li class="task-list-item"><input type="checkbox" checked disabled> <strong>Multi-Format Export:</strong> Save chats as Markdown (<code>.md</code>), JSON, plain text, or HTML.</li>
+      <li class="task-list-item"><input type="checkbox" checked disabled> <strong>Native Integration:</strong> Blends cleanly with ChatGPT's interface, adapting to light and dark themes.</li>
+      <li class="task-list-item"><input type="checkbox" checked disabled> <strong>Local &amp; Private:</strong> Runs strictly in your browser. Zero tracking or telemetry.</li>
+    </ul>
+
+    <h2>Installation (Developer Mode)</h2>
+
+    <p>To load the extension into Chrome, Edge, or Brave:</p>
+
+    <ol>
+      <li>Open your browser and navigate to <code>chrome://extensions</code>.</li>
+      <li>Enable the <strong>Developer mode</strong> switch in the upper-right corner.</li>
+      <li>Click <strong>Load unpacked</strong>.</li>
+      <li>Select this extension directory:
+        <pre><code>C:\Users\User\Downloads\Chrome Extensions\chatgpt-chat-manager</code></pre>
+      </li>
+      <li>Navigate to <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a> and click <strong>Chat manager</strong> in the sidebar (or press <kbd>Alt</kbd> + <kbd>M</kbd>).</li>
+    </ol>
+
+    <div class="markdown-alert alert-note">
+      <div class="markdown-alert-title">
+        <svg height="16" width="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path>
+        </svg>
+        Reloading Changes
+      </div>
+      <p>If you modify extension source files, click the reload button on the extension card at <code>chrome://extensions</code> and refresh your ChatGPT tab.</p>
+    </div>
+
+    <h2>Usage &amp; Keyboard Shortcuts</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Keybinding</th>
+          <th>Action</th>
+          <th>Context</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Alt</kbd> + <kbd>M</kbd></td>
+          <td>Open or close the Chat Manager panel</td>
+          <td>Global on chatgpt.com</td>
+        </tr>
+        <tr>
+          <td><kbd>Esc</kbd></td>
+          <td>Close modal / clear active selection</td>
+          <td>Manager modal open</td>
+        </tr>
+        <tr>
+          <td><kbd>/</kbd></td>
+          <td>Focus instant search input</td>
+          <td>Manager modal open</td>
+        </tr>
+        <tr>
+          <td><kbd>Shift</kbd> + Click</td>
+          <td>Range select chats for batch operations</td>
+          <td>Chat list view</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>File Structure</h2>
+
+    <pre><code>chatgpt-chat-manager/
+├── manifest.json        # Extension manifest (MV3 specification)
+├── content.js           # Core script: chat parsing, actions &amp; state management
+├── components.js        # Reusable UI component library (modals, rows, dialogs)
+├── components.css       # Manager interface styles
+├── tokens.css           # Design tokens (colors, spacing, typography)
+├── demo.html            # Standalone visual testing sandbox
+├── demo.js              # Mock conversation data &amp; component preview logic
+├── demo.css             # Styles for the demo preview page
+├── readme.html          # Documentation with light/dark theme switch
+└── icons/               # Extension icons (16px, 32px, 48px, 128px)</code></pre>
+
+    <h2>Export Capabilities</h2>
+
+    <p>Export single conversations or entire batch selections into the following formats:</p>
+
+    <ul>
+      <li><strong>Markdown (<code>.md</code>):</strong> Formatted with roles (<code>You</code> / <code>ChatGPT</code>), code blocks with language tags, and timestamps.</li>
+      <li><strong>JSON:</strong> Complete conversation structure including mapping nodes, metadata, and creation times.</li>
+      <li><strong>Plain Text:</strong> Clean transcript suitable for notes or copy-pasting into documents.</li>
+      <li><strong>HTML:</strong> Standalone styled transcript ready for offline viewing and printing.</li>
+    </ul>
+
+    <h2>Privacy &amp; Permissions</h2>
+
+    <blockquote>
+      "Your chats remain yours. ChatGPT Chat Manager performs all indexing, filtering, and exports strictly within your local browser runtime."
+    </blockquote>
+
+    <ul>
+      <li><strong>No telemetry:</strong> Zero external analytics or tracking scripts.</li>
+      <li><strong>No third-party requests:</strong> Interacts solely with the active ChatGPT page context.</li>
+      <li><strong>Minimal permissions:</strong> Only injects content scripts onto matching domains (<code>chatgpt.com</code> and <code>chat.openai.com</code>).</li>
+    </ul>
+
+    <footer class="readme-footer">
+      🐙 Made with ❤️ by <a href="https://github.com/theonlyasdk" target="_blank" rel="noopener">theonlyasdk</a>
+    </footer>
+  </main>
+
+  <!-- Toggle Script -->
+  <script>
+    (function () {
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      const toggleBtn = document.getElementById('theme-toggle');
+
+      function isDarkNow() {
+        if (meta.content === 'dark') return true;
+        if (meta.content === 'light') return false;
+        return window.matchMedia('(prefers-color-scheme: dark)').matches;
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        const nextScheme = isDarkNow() ? 'light' : 'dark';
+        meta.content = nextScheme;
+        try {
+          localStorage.setItem('color-scheme', nextScheme);
+        } catch (e) {}
+      });
+
+      // Synchronize across tabs
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'color-scheme') {
+          meta.content = e.newValue || 'light dark';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

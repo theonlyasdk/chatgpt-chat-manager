@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatGPT Chat Manager — UI demo</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="demo-top">
+  <h1>ChatGPT Chat Manager</h1>
+  <p class="demo-sub">Every component of the extension, rendered side by side in dark and light. Each panel includes a working chat manager preview with 64 sample chats.</p>
+  <p class="demo-hint">Install the real thing: open chrome://extensions, turn on Developer mode, click “Load unpacked”, and select the chatgpt-chat-manager folder. Then open chatgpt.com and click “Chat manager” in the sidebar (or press Alt+M).</p>
+</header>
+<main class="demo-grid">
+  <section class="demo-panel cgcm cm-dark" id="panel-dark" aria-label="Dark theme components">
+    <div class="demo-stack"></div>
+  </section>
+  <section class="demo-panel cgcm cm-light" id="panel-light" aria-label="Light theme components">
+    <div class="demo-stack"></div>
+  </section>
+</main>
+<script src="components.js"></script>
+<script src="content.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
